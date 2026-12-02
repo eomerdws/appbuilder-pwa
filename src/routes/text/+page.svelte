@@ -24,6 +24,7 @@
         seekToVerse,
         updateAudioPlayer
     } from '$lib/data/audio';
+    import { isSongFavorite, songFavoritesLastUpdated } from '$lib/data/songFavorites';
     import {
         actionBarColor,
         analytics,
@@ -61,6 +62,7 @@
     import {
         AudioIcon,
         BibleIcon,
+        FavoriteIcon,
         SearchIcon,
         TextAppearanceIcon,
         TriangleLeftIcon,
@@ -156,6 +158,18 @@
     );
 
     const showSearch = !!config.mainFeatures['search'];
+    const showFavorite: boolean = (bookType == 'songs' ?? book?.type == 'songs') ? true : false;
+    let isFavorite = $derived(
+        isSongFavorite({
+            collection: $refs.collection,
+            book: book?.name ?? '',
+            song: $refs.chapter ?? ''
+        })
+    );
+    console.log($refs);
+    console.warn(book);
+    console.log($refs.collection);
+    console.log(isFavorite);
     const showAudio = !!config.mainFeatures['audio-allow-turn-on-off'];
 
     const viewSettings = $derived(
@@ -247,6 +261,10 @@
             }, 50);
         };
     })();
+
+    function saveFavorite() {
+        console.warn('Not Implemented Yet!');
+    }
 
     function makeElementVisible(el?: Element | null) {
         if (el) {
@@ -432,6 +450,20 @@
                     </div>
                     <div id="extraButtons" class={showOverlowMenu ? 'flex' : 'hidden md:flex'}>
                         <!-- An overflow menu containing the other right-buttons. On mobile it expands when overflowMenuButton is clicked and collpases when handleMenuClick() is called, on larger screens these buttons are always visible. -->
+
+                        <!-- Song Favroite Icon -->
+                        {#if showFavorite}
+                            <button
+                                class="dy-btn dy-btn-ghost dy-btn-circle"
+                                onclick={() => saveFavorite()}
+                            >
+                                {#if isFavorite.resolve()}
+                                    <FavoriteIcon.FavoriteTrue color={$actionBarColor} />
+                                {:else}
+                                    <FavoriteIcon.FavoriteFalse color={$actionBarColor} />
+                                {/if}
+                            </button>
+                        {/if}
 
                         <!-- Search Button -->
                         {#if showSearch}
