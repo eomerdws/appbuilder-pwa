@@ -159,16 +159,10 @@
 
     const showSearch = !!config.mainFeatures['search'];
     const showFavorite: boolean = (bookType == 'songs' ?? book?.type == 'songs') ? true : false;
-    let isFavorite = $derived(
-        isSongFavorite({
-            collection: $refs.collection,
-            book: book?.name ?? '',
-            song: $refs.chapter ?? ''
-        })
-    );
+    let isFavorite = $state(false);
+
     console.log($refs);
-    console.warn(book);
-    console.log($refs.collection);
+    console.log(book);
     console.log(isFavorite);
     const showAudio = !!config.mainFeatures['audio-allow-turn-on-off'];
 
@@ -356,6 +350,27 @@
     };
 
     $effect(() => {
+        if (bookType !== 'songs') {
+            isFavorite = false; // If it is not a song book
+        } else {
+            void $songFavoritesLastUpdated;
+            const curSong = {
+                collection: $refs.collection,
+                book: book?.name ?? '',
+                song: $refs.chapter ?? ''
+            };
+            let stale = false;
+            isSongFavorite(curSong).then((value) => {
+                if (!stale) {
+                    isFavorite = value;
+                }
+            });
+            return () => {
+                stale = true;
+            };
+        }
+    });
+    $effect(() => {
         updateHighlight($audioHighlightElements, highlightColor);
     });
     $effect(() => {
@@ -457,7 +472,7 @@
                                 class="dy-btn dy-btn-ghost dy-btn-circle"
                                 onclick={() => saveFavorite()}
                             >
-                                {#if isFavorite.resolve()}
+                                {#if isFavorite}
                                     <FavoriteIcon.FavoriteTrue color={$actionBarColor} />
                                 {:else}
                                     <FavoriteIcon.FavoriteFalse color={$actionBarColor} />
