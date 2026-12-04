@@ -260,10 +260,8 @@
 
     function saveFavorite() {
         if (isFavorite) {
-            console.warn('Implement removal');
+            removeSongFavorite(curSong);
         } else {
-            console.log('Saving favorite: ');
-            console.log(curSong);
             addSongFavorites(curSong.collection, curSong.book, curSong.song);
         }
     }
