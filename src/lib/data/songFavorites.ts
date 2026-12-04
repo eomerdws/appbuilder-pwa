@@ -4,11 +4,9 @@ import { writable } from 'svelte/store';
 
 export interface SongFavoriteItem {
     date: number;
-    docSet: string;
     collection: string;
     book: string;
     song: string;
-    bookIndex: number;
 }
 
 interface SongFavorites extends DBSchema {
@@ -42,8 +40,8 @@ export async function addSongFavorites(collection: string, book: string, song: s
 
     const date = new Date()[Symbol.toPrimitive]('number');
     const item = { date, collection, book, song };
-    //await songFavorites.add('songFavorites', item);
-    //notifyUpdated();
+    await songFavorites.add('songFavorites', item);
+    notifyUpdated();
 }
 
 export async function removeSongFavorite(date: number) {
@@ -86,11 +84,7 @@ export async function isSongFavorite(item: {
     const result = await index.get([item.collection, item.book, item.song]);
     await tx.done;
 
-    return result === undefined ? false : result.song === undefined;
-}
-
-function test() {
-    //addSongFavorites( )
+    return result !== undefined;
 }
 
 function notifyUpdated() {
