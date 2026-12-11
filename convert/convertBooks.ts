@@ -267,6 +267,7 @@ function removeMissingFigures(
             // \fig Caption|filename.jpg\fig*
             imageSource = parts[1];
         }
+        imageSource = imageSource.trim();
 
         // Check if the image source is missing
         if (isImageMissing(imageSource)) {
